@@ -1,0 +1,198 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Vocabulary Match – Illusions</title>
+  <style>
+    body{font-family:system-ui,-apple-system,Segoe UI,Roboto,Arial,sans-serif;max-width:980px;margin:24px auto;padding:0 16px;line-height:1.5}
+    h1{font-size:1.4rem;margin:0 0 4px}
+    .sub{color:#555;margin:0 0 16px}
+    .grid{display:grid;grid-template-columns:1fr;gap:12px}
+    .card{border:1px solid #ddd;border-radius:12px;padding:14px}
+    .q{font-weight:600;margin-bottom:8px}
+    select{width:100%;padding:10px;border-radius:10px;border:1px solid #bbb;background:#fff}
+    .btns{display:flex;gap:10px;flex-wrap:wrap;margin:16px 0}
+    button{padding:10px 14px;border-radius:10px;border:1px solid #bbb;background:#fff;cursor:pointer}
+    button:hover{background:#f6f6f6}
+    .result{padding:12px 14px;border-radius:12px;border:1px solid #ddd;background:#fafafa}
+    .ok{color:#0a7a2f}
+    .bad{color:#b00020}
+    .small{color:#666;font-size:.92rem}
+    .rowhint{margin-top:8px}
+    .tag{display:inline-block;padding:2px 8px;border-radius:999px;border:1px solid #ddd;font-size:.85rem;margin-left:6px;color:#444}
+  </style>
+</head>
+<body>
+  <h1>Guess & Match – Illusion Vocabulary</h1>
+  <p class="sub">Read each sentence strip. Choose the best target word/phrase. Then click <strong>Check</strong>.</p>
+
+  <div class="btns">
+    <button id="checkBtn" type="button">Check</button>
+    <button id="resetBtn" type="button">Reset</button>
+    <button id="revealBtn" type="button">Reveal answers</button>
+  </div>
+
+  <div id="output" class="result" style="display:none"></div>
+
+  <div id="items" class="grid"></div>
+
+<script>
+const strips = [
+  "When I looked quickly, my eyes told me I was seeing a waterfall, even though it was the sea.",
+  "Two people looked at the same picture but understood it in different ways.",
+  "After seeing the hidden image once, I knew it immediately the next time.",
+  "The picture tricks you into believing something untrue.",
+  "The pattern made me unsure because my brain could not decide what I was looking at.",
+  "This kind of image makes you see something that is not really there (or not the way it really is).",
+  "Because the picture shows depth, objects seem different sizes even when they are the same.",
+  "If you change where you stand, what you see changes.",
+  "Although nothing is moving, it feels as if the picture is moving.",
+  "A dark area created by blocked light changes how the colours and shapes look.",
+  "The artist did not mean to trick anyone; the strange effect happens by accident.",
+  "The lines seem different lengths; actually, they are the same.",
+  "Initially, it looks like one simple shape, but then you notice something hidden.",
+  "You can see this picture in two possible ways, and both are plausible."
+];
+
+const options = [
+  "perceive",
+  "interpret",
+  "recognize",
+  "deceive",
+  "confuse",
+  "optical illusion",
+  "perspective",
+  "angle",
+  "movement",
+  "shadow",
+  "(be) intended to (do)",
+  "in fact",
+  "at first glance",
+  "be viewed in two ways"
+];
+
+const answers = [
+  "perceive",
+  "interpret",
+  "recognize",
+  "deceive",
+  "confuse",
+  "optical illusion",
+  "perspective",
+  "angle",
+  "movement",
+  "shadow",
+  "(be) intended to (do)",
+  "in fact",
+  "at first glance",
+  "be viewed in two ways"
+];
+
+function el(tag, attrs={}, children=[]) {
+  const node = document.createElement(tag);
+  for (const [k,v] of Object.entries(attrs)) {
+    if (k === "class") node.className = v;
+    else node.setAttribute(k, v);
+  }
+  children.forEach(c => node.appendChild(typeof c === "string" ? document.createTextNode(c) : c));
+  return node;
+}
+
+function render() {
+  const root = document.getElementById("items");
+  root.innerHTML = "";
+  strips.forEach((s, i) => {
+    const card = el("div", {class:"card"});
+    const q = el("div", {class:"q"}, [`${i+1}. ${s}`]);
+
+    const sel = document.createElement("select");
+    sel.name = `q${i}`;
+    sel.id = `q${i}`;
+
+    const placeholder = document.createElement("option");
+    placeholder.value = "";
+    placeholder.textContent = "Choose a word/phrase…";
+    placeholder.disabled = true;
+    placeholder.selected = true;
+    sel.appendChild(placeholder);
+
+    options.forEach(opt => {
+      const o = document.createElement("option");
+      o.value = opt;
+      o.textContent = opt;
+      sel.appendChild(o);
+    });
+
+    const hint = el("div", {class:"small rowhint", id:`hint${i}`}, [""]);
+
+    card.appendChild(q);
+    card.appendChild(sel);
+    card.appendChild(hint);
+    root.appendChild(card);
+  });
+}
+
+function check() {
+  let score = 0;
+  let missed = 0;
+
+  for (let i=0;i<strips.length;i++) {
+    const sel = document.getElementById(`q${i}`);
+    const chosen = sel.value;
+    const hint = document.getElementById(`hint${i}`);
+    hint.textContent = "";
+
+    if (!chosen) {
+      missed += 1;
+      hint.innerHTML = `<span class="bad">No answer.</span>`;
+      continue;
+    }
+    if (chosen === answers[i]) {
+      score += 1;
+      hint.innerHTML = `<span class="ok">Correct.</span>`;
+    } else {
+      missed += 1;
+      hint.innerHTML = `<span class="bad">Not quite.</span> <span class="tag">Correct: ${answers[i]}</span>`;
+    }
+  }
+
+  const out = document.getElementById("output");
+  out.style.display = "block";
+  out.innerHTML = `<div><strong>Score:</strong> ${score} / ${strips.length}</div>` +
+                  (missed===0
+                    ? `<div class="ok" style="margin-top:8px"><strong>Excellent.</strong> All answers are correct.</div>`
+                    : `<div style="margin-top:8px">Review the items marked “Not quite” and try again.</div>`);
+  window.scrollTo({top:0, behavior:"smooth"});
+}
+
+function resetAll() {
+  for (let i=0;i<strips.length;i++) {
+    const sel = document.getElementById(`q${i}`);
+    sel.selectedIndex = 0;
+    const hint = document.getElementById(`hint${i}`);
+    hint.textContent = "";
+  }
+  const out = document.getElementById("output");
+  out.style.display = "none";
+  out.innerHTML = "";
+  window.scrollTo({top:0, behavior:"smooth"});
+}
+
+function reveal() {
+  for (let i=0;i<strips.length;i++) {
+    const sel = document.getElementById(`q${i}`);
+    sel.value = answers[i];
+    const hint = document.getElementById(`hint${i}`);
+    hint.innerHTML = `<span class="tag">Answer: ${answers[i]}</span>`;
+  }
+}
+
+document.getElementById("checkBtn").addEventListener("click", check);
+document.getElementById("resetBtn").addEventListener("click", resetAll);
+document.getElementById("revealBtn").addEventListener("click", reveal);
+
+render();
+</script>
+</body>
+</html>
